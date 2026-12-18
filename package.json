@@ -1,0 +1,34 @@
+{
+  "name": "db-course-work",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "db:up": "docker compose up -d",
+    "db:run": "powershell -NoProfile -Command \"$psi = New-Object System.Diagnostics.ProcessStartInfo; $psi.FileName = 'docker'; $psi.Arguments = 'compose exec -T -e PGCLIENTENCODING=UTF8 db psql -v ON_ERROR_STOP=1 -U test_user -d test_db'; $psi.RedirectStandardInput = $true; $psi.UseShellExecute = $false; $p = [System.Diagnostics.Process]::Start($psi); Get-ChildItem migrations/*.sql | Sort-Object Name | ForEach-Object { $b = [System.IO.File]::ReadAllBytes($_.FullName); $p.StandardInput.BaseStream.Write($b, 0, $b.Length) }; $p.StandardInput.BaseStream.Flush(); $p.StandardInput.Close(); $p.WaitForExit(); exit $p.ExitCode\"",
+    "build": "npx prisma generate",
+    "start": "node src/index.js",
+    "docker:build": "docker compose build",
+    "test": "node --test",
+    "db:stop": "docker compose down",
+    "db:reset": "docker compose down -v",
+    "test:create": "node --test test/integration/create.test.js",
+    "errTest:create": "node --test test/error/create.test.js",
+    "test:update": "node --test test/integration/update.test.js",
+    "errTest:update": "node --test test/error/update.test.js",
+    "test:delete": "node --test test/integration/delete.test.js",
+    "errTest:delete": "node --test test/error/delete.test.js",
+    "test:read": "node --test test/integration/read.test.js",
+    "errTest:read": "node --test test/error/read.test.js",
+    "test:analytics": "node --test test/integration/analytics.test.js",
+    "errTest:analytics": "node --test test/error/analytics.test.js",
+    "test:api": "node --test test/api/api.test.js"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "prisma": "^6.19.3"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.0.0"
+  }
+}
